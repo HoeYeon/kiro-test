@@ -1,0 +1,91 @@
+# Implementation Plan
+
+- [x] 1. Backend: 페이지네이션 유틸리티 구현
+  - [x] 1.1 페이지네이션 파라미터 파싱 및 유효성 검증 함수 구현
+    - `api/utils/pagination.js` 파일 생성
+    - `parsePaginationParams(query)` 함수 구현: page, limit 파싱 및 검증
+    - `createPaginatedResponse(data, totalCount, page, limit)` 함수 구현
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
+  - [ ]* 1.2 Property test: 기본 파라미터 적용
+    - **Property 1: Default pagination parameters**
+    - **Validates: Requirements 1.1, 3.2, 3.3**
+  - [ ]* 1.3 Property test: totalPages 계산 정확성
+    - **Property 4: Total pages calculation**
+    - **Validates: Requirements 1.3**
+  - [ ]* 1.4 Property test: 유효하지 않은 파라미터 거부
+    - **Property 5: Invalid parameter rejection**
+    - **Validates: Requirements 3.4, 3.5**
+
+- [x] 2. Backend: 게시글 목록 API 페이지네이션 적용
+  - [x] 2.1 GET /api/posts 엔드포인트 수정
+    - `api/routes/posts.js`의 GET / 라우트 수정
+    - 쿼리 파라미터(page, limit) 처리 추가
+    - LIMIT/OFFSET SQL 쿼리 적용
+    - COUNT 쿼리로 전체 개수 조회
+    - PaginatedResponse 형식으로 응답 반환
+    - _Requirements: 1.1, 1.2, 1.3, 3.1, 3.6_
+  - [ ]* 2.2 Property test: Offset 계산 정확성
+    - **Property 2: Correct offset calculation**
+    - **Validates: Requirements 1.2, 3.1**
+  - [ ]* 2.3 Property test: 응답 구조 완전성
+    - **Property 3: Response structure completeness**
+    - **Validates: Requirements 1.3, 3.6**
+
+- [ ] 3. Checkpoint - 백엔드 테스트 확인
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [ ] 4. Frontend: 타입 정의 및 API 서비스 수정
+  - [ ] 4.1 페이지네이션 관련 타입 정의 추가
+    - `frontend/src/types/index.ts`에 PaginationInfo, PaginatedPosts 타입 추가
+    - _Requirements: 1.3, 3.6_
+  - [ ] 4.2 API 서비스 수정
+    - `frontend/src/services/api.ts`의 `postApi.getPosts` 함수 수정
+    - page, limit 파라미터 지원 추가
+    - PaginatedResponse 타입 반환으로 변경
+    - _Requirements: 1.1, 1.2_
+
+- [ ] 5. Frontend: 페이지네이션 컴포넌트 구현
+  - [ ] 5.1 Pagination 컴포넌트 구현
+    - `frontend/src/components/Pagination.tsx` 파일 생성
+    - 이전/다음 버튼, 페이지 번호 목록 렌더링
+    - 첫/마지막 페이지 버튼 비활성화 처리
+    - 7페이지 초과 시 말줄임표 처리
+    - _Requirements: 2.1, 2.2, 2.3, 2.4_
+  - [ ]* 5.2 Property test: 페이지 번호 생성 로직
+    - **Property 6: Page numbers generation with ellipsis**
+    - **Validates: Requirements 2.4**
+  - [ ] 5.3 PageSizeSelector 컴포넌트 구현
+    - `frontend/src/components/PageSizeSelector.tsx` 파일 생성
+    - 10, 20, 50 옵션 드롭다운 구현
+    - _Requirements: 5.1, 5.3_
+  - [ ] 5.4 컴포넌트 export 추가
+    - `frontend/src/components/index.ts`에 새 컴포넌트 export 추가
+    - _Requirements: 2.1, 5.1_
+
+- [ ] 6. Frontend: usePagination 훅 구현
+  - [ ] 6.1 usePagination 커스텀 훅 구현
+    - `frontend/src/hooks/usePagination.ts` 파일 생성
+    - URL 쿼리 파라미터와 상태 동기화
+    - page, pageSize 상태 관리
+    - _Requirements: 4.1, 4.2, 4.3_
+  - [ ]* 6.2 Property test: pageSize 변경 시 페이지 리셋
+    - **Property 7: Page size change resets to first page**
+    - **Validates: Requirements 5.2**
+  - [ ] 6.3 훅 export 추가
+    - `frontend/src/hooks/index.ts`에 usePagination export 추가
+    - _Requirements: 4.1_
+
+- [ ] 7. Frontend: PostList 페이지 페이지네이션 통합
+  - [ ] 7.1 PostList 컴포넌트 수정
+    - `frontend/src/pages/PostList.tsx` 수정
+    - usePagination 훅 사용
+    - Pagination, PageSizeSelector 컴포넌트 통합
+    - 페이지네이션 정보 텍스트 표시
+    - 빈 상태 시 페이지네이션 숨김 처리
+    - _Requirements: 1.1, 2.1, 5.1, 6.1, 6.2_
+  - [ ]* 7.2 Property test: 표시 범위 텍스트 정확성
+    - **Property 8: Pagination info text accuracy**
+    - **Validates: Requirements 6.1**
+
+- [ ] 8. Final Checkpoint - 전체 테스트 확인
+  - Ensure all tests pass, ask the user if questions arise.

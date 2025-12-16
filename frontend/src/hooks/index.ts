@@ -1,0 +1,1 @@
+export { useApi, usePostApi, useCommentApi } from './useApi';
